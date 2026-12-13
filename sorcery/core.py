@@ -127,7 +127,12 @@ def node_name(node: ast.AST) -> str:
         index = node.slice
         if isinstance(index, ast.Index):
             index = index.value
-        if isinstance(index, ast.Str):
+        if sys.version_info >= (3, 8):
+            # ast.Str was deprecated in 3.8 and removed in 3.14:
+            # string literals are parsed as ast.Constant since 3.8.
+            if isinstance(index, ast.Constant) and isinstance(index.value, str):
+                return index.value
+        elif isinstance(index, ast.Str):
             return index.s
     raise TypeError('Cannot extract name from %s' % node)
 
